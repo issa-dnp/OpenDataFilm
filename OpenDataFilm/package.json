@@ -1,0 +1,35 @@
+{
+  "name": "opendatafilm",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "mastra dev",
+    "build": "mastra build",
+    "start": "mastra start"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@mastra/ai-sdk": "^1.1.1",
+    "@mastra/core": "^1.9.0",
+    "@mastra/evals": "^1.1.2",
+    "@mastra/libsql": "^1.6.3",
+    "@mastra/loggers": "^1.0.2",
+    "@mastra/memory": "^1.6.0",
+    "@mastra/observability": "^1.3.0",
+    "mongodb": "^7.1.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.3",
+    "mastra": "^1.3.6",
+    "typescript": "^5.9.3"
+  }
+}

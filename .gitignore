@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.mastra/
+.env
+.env.development
+*.db
+*.db-*
+.netlify
+.vercel
+.idea/
+.claude/
+output.txt

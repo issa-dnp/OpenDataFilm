@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineBot - Ma Collection</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #000000;
+      --bg-secondary: #141519;
+      --bg-card: #1a1a1f;
+      --bg-hover: #23232b;
+      --orange: #F47521;
+      --orange-dark: #d4621a;
+      --orange-glow: rgba(244, 117, 33, 0.15);
+      --text: #ffffff;
+      --text-secondary: #a0a0a0;
+      --text-dim: #6b6b6b;
+      --border: #2a2a2f;
+      --green: #4CAF50;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      height: 56px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--orange);
+      letter-spacing: -0.5px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .nav-tab:hover { color: var(--text); background: var(--bg-hover); }
+    .nav-tab.active { color: var(--text); background: var(--orange); }
+
+    .nav-stats {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .stat-value { color: var(--orange); font-weight: 600; }
+
+    /* ─── MAIN ─── */
+    .main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ─── LEFT: COLLECTION ─── */
+    .collection {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+    }
+
+    .collection-header {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .collection-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--orange);
+      color: white;
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+
+    .collection-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 24px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 16px;
+      align-content: start;
+    }
+
+    .collection-grid::-webkit-scrollbar { width: 4px; }
+    .collection-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .collection-grid::-webkit-scrollbar-track { background: transparent; }
+
+    /* ─── FILM CARD ─── */
+    .card {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: default;
+      transition: transform 0.2s;
+    }
+
+    .card:hover { transform: scale(1.03); }
+
+    .card-poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      display: block;
+      background: var(--bg-card);
+    }
+
+    .card-no-poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      background: var(--bg-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: var(--text-dim);
+    }
+
+    .card-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 32px 10px 10px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.95));
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .card-year {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .card-rating {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--orange);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .card-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.7);
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card:hover .card-delete { opacity: 1; }
+    .card-delete:hover { background: #e53935; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty p {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .empty p span { color: var(--orange); }
+
+    /* ─── RIGHT: CHAT ─── */
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-secondary);
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .bot-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .bot-info h3 { font-size: 14px; font-weight: 600; }
+    .bot-info p { font-size: 11px; color: var(--green); }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .msg {
+      max-width: 80%;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      border-radius: 16px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--orange);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg-card);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.err {
+      align-self: center;
+      background: rgba(229, 57, 53, 0.2);
+      color: #ef9a9a;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    .welcome-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .welcome h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .welcome p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 420px;
+    }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+      background: var(--orange-glow);
+    }
+
+    .typing {
+      align-self: flex-start;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    .typing::after {
+      content: '';
+      animation: dots 1.4s infinite;
+    }
+
+    @keyframes dots {
+      0%, 20% { content: ' .'; }
+      40% { content: ' ..'; }
+      60%, 100% { content: ' ...'; }
+    }
+
+    /* ─── INPUT ─── */
+    .input-bar {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      transition: border-color 0.15s;
+    }
+
+    .input-row:focus-within { border-color: var(--orange); }
+
+    .input-row input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-row input::placeholder { color: var(--text-dim); }
+
+    .send-btn {
+      background: var(--orange);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .send-btn:hover { background: var(--orange-dark); }
+    .send-btn:disabled { background: var(--bg-hover); color: var(--text-dim); cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-left">
+      <div class="brand">CINEBOT</div>
+      <div class="nav-tabs">
+        <button class="nav-tab active">Ma Collection</button>
+      </div>
+    </div>
+    <div class="nav-stats">
+      <div><span class="stat-value" id="totalCount">0</span> films</div>
+      <div>Note moy. <span class="stat-value" id="avgRating">-</span></div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- LEFT: COLLECTION -->
+    <div class="collection">
+      <div class="collection-header">
+        <h2>Ma Liste</h2>
+        <div class="badge" id="filmBadge">0</div>
+      </div>
+      <div class="collection-grid" id="grid"></div>
+    </div>
+
+    <!-- RIGHT: CHAT -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="bot-avatar">🤖</div>
+        <div class="bot-info">
+          <h3>CineBot</h3>
+          <p>En ligne</p>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-avatar">🎬</div>
+          <h2>Salut !</h2>
+          <p>Dis-moi quel film tu as vu,<br>je l'ajoute a ta collection.</p>
+          <div class="chips">
+            <button class="chip" onclick="ask(this.textContent)">J'ai vu Inception</button>
+            <button class="chip" onclick="ask(this.textContent)">Ajoute The Dark Knight</button>
+            <button class="chip" onclick="ask(this.textContent)">J'ai regarde Tarzan</button>
+            <button class="chip" onclick="ask(this.textContent)">Mes films les mieux notes</button>
+            <button class="chip" onclick="ask(this.textContent)">Supprime Pulp Fiction</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-bar">
+        <div class="input-row">
+          <input type="text" id="input" placeholder="Dis-moi quel film tu as vu..."
+                 onkeydown="if(event.key==='Enter')send()" autofocus>
+          <button class="send-btn" id="sendBtn" onclick="send()">Envoyer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:4111';
+    const msgBox = document.getElementById('messages');
+    const inp = document.getElementById('input');
+    const btn = document.getElementById('sendBtn');
+    const grid = document.getElementById('grid');
+
+    // ─── FILMS ───
+    async function loadFilms() {
+      try {
+        const r = await fetch(`${API}/films`);
+        const films = await r.json();
+        render(films);
+      } catch(e) { console.error(e); }
+    }
+
+    function render(films) {
+      document.getElementById('totalCount').textContent = films.length;
+      document.getElementById('filmBadge').textContent = films.length;
+
+      if (films.length) {
+        const avg = (films.reduce((s,f) => s + f.rating, 0) / films.length).toFixed(1);
+        document.getElementById('avgRating').textContent = avg;
+      } else {
+        document.getElementById('avgRating').textContent = '-';
+      }
+
+      if (!films.length) {
+        grid.innerHTML = `<div class="empty">
+          <div class="empty-icon">🎬</div>
+          <p>Ta collection est vide.<br>Parle a <span>CineBot</span> pour ajouter des films !</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = films.map(f => `
+        <div class="card">
+          ${f.poster
+            ? `<img class="card-poster" src="${f.poster}" alt="${f.title}" loading="lazy" onerror="this.outerHTML='<div class=card-no-poster>🎬</div>'">`
+            : '<div class="card-no-poster">🎬</div>'
+          }
+          <div class="card-overlay">
+            <div class="card-title">${f.title}</div>
+            <div class="card-year">${f.year}</div>
+          </div>
+          <div class="card-rating">★ ${f.rating}</div>
+          <button class="card-delete" onclick="del('${f._id}','${f.title.replace(/'/g,"\\'")}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function del(id, title) {
+      if (!confirm(`Retirer "${title}" ?`)) return;
+      await fetch(`${API}/films/${id}`, { method: 'DELETE' });
+      loadFilms();
+    }
+
+    // ─── CHAT ───
+    function ask(t) { inp.value = t; send(); }
+
+    function addMsg(text, cls) {
+      const w = document.getElementById('welcome');
+      if (w) w.remove();
+      const d = document.createElement('div');
+      d.className = `msg ${cls}`;
+      d.textContent = text;
+      msgBox.appendChild(d);
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function showTyping() {
+      const d = document.createElement('div');
+      d.className = 'typing'; d.id = 'tp';
+      d.textContent = 'CineBot reflechit';
+      msgBox.appendChild(d);
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function hideTyping() { document.getElementById('tp')?.remove(); }
+
+    async function send() {
+      const t = inp.value.trim();
+      if (!t) return;
+      inp.value = '';
+      btn.disabled = true;
+      addMsg(t, 'user');
+      showTyping();
+
+      try {
+        const r = await fetch(`${API}/api/agents/filmsAgent/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: [{ role: 'user', content: t }] }),
+        });
+        hideTyping();
+        if (!r.ok) {
+          addMsg('Erreur serveur', 'err');
+        } else {
+          const d = await r.json();
+          addMsg(d.text || 'Reponse vide', 'bot');
+          setTimeout(loadFilms, 500);
+        }
+      } catch(e) {
+        hideTyping();
+        addMsg('Connexion impossible', 'err');
+      }
+      btn.disabled = false;
+      inp.focus();
+    }
+
+    loadFilms();
+  </script>
+</body>
+</html>
