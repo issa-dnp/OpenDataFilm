@@ -1,27 +1,89 @@
-# OpenDataFilm
+# OpenDataFilm - CineBot
 
-Welcome to your new [Mastra](https://mastra.ai/) project! We're excited to see what you'll build.
+Agent IA conversationnel pour gerer une collection de films, construit avec **Mastra**, **MongoDB** et l'API **TMDB**.
 
-## Getting Started
+## Apercu
 
-Start the development server:
+CineBot est un assistant cinema qui permet de :
+- Ajouter des films a sa collection via une simple conversation ("j'ai vu Inception")
+- Supprimer, rechercher et filtrer ses films (par genre, note, mot-cle)
+- Enrichir automatiquement chaque film avec les donnees TMDB (synopsis, poster, note, genres)
+- Visualiser sa collection dans une interface web style Crunchyroll
 
-```shell
-npm run dev
+## Stack technique
+
+| Techno | Role |
+|--------|------|
+| **Mastra** | Framework agent IA (TypeScript) |
+| **Google Gemini 2.5 Pro** | LLM pour le chatbot |
+| **MongoDB** | Base de donnees NoSQL (via Docker) |
+| **TMDB API** | Donnees films (affiches, synopsis, notes) |
+| **HTML/CSS/JS** | Interface frontend (dark theme) |
+
+## Architecture
+
+```
+OpenDataFilm/
+├── docker-compose.yml              # MongoDB (Docker)
+└── OpenDataFilm/
+    ├── .env                         # Cles API
+    ├── public/
+    │   └── index.html               # Interface web (collection + chat)
+    └── src/mastra/
+        ├── index.ts                 # Config Mastra + routes API
+        ├── agents/
+        │   └── films-agent.ts       # CineBot (agent IA)
+        └── tools/
+            └── films-tools.ts       # 6 outils (TMDB + CRUD MongoDB)
 ```
 
-Open [http://localhost:4111](http://localhost:4111) in your browser to access [Mastra Studio](https://mastra.ai/docs/getting-started/studio). It provides an interactive UI for building and testing your agents, along with a REST API that exposes your Mastra application as a local service. This lets you start building without worrying about integration right away.
+## Installation
 
-You can start editing files inside the `src/mastra` directory. The development server will automatically reload whenever you make changes.
+### 1. Prerequis
+- [Docker](https://www.docker.com/) installe
+- [Node.js](https://nodejs.org/) v18+
+- Cles API : [Google AI](https://aistudio.google.com/apikey) + [TMDB](https://www.themoviedb.org/settings/api)
 
-## Learn more
+### 2. Lancer MongoDB
+```bash
+docker compose up -d
+```
 
-To learn more about Mastra, visit our [documentation](https://mastra.ai/docs/). Your bootstrapped project includes example code for [agents](https://mastra.ai/docs/agents/overview), [tools](https://mastra.ai/docs/agents/using-tools), [workflows](https://mastra.ai/docs/workflows/overview), [scorers](https://mastra.ai/docs/evals/overview), and [observability](https://mastra.ai/docs/observability/overview).
+### 3. Installer les dependances
+```bash
+cd OpenDataFilm
+npm install
+```
 
-If you're new to AI agents, check out our [course](https://mastra.ai/course) and [YouTube videos](https://youtube.com/@mastra-ai). You can also join our [Discord](https://discord.gg/BTYqqHKUrf) community to get help and share your projects.
+### 4. Configurer les cles API
+Creer un fichier `.env` dans `OpenDataFilm/` :
+```
+GOOGLE_GENERATIVE_AI_API_KEY=ta_cle_google
+TMDB_API_KEY=ta_cle_tmdb
+```
 
-## Deploy on Mastra Cloud
+### 5. Lancer le projet
+```bash
+# Terminal 1 : backend Mastra
+npm run dev
 
-[Mastra Cloud](https://cloud.mastra.ai/) gives you a serverless agent environment with atomic deployments. Access your agents from anywhere and monitor performance. Make sure they don't go off the rails with evals and tracing.
+# Terminal 2 : frontend
+cd public && python3 -m http.server 3000
+```
 
-Check out the [deployment guide](https://mastra.ai/docs/deployment/overview) for more details.
+Ouvrir http://localhost:3000 dans le navigateur.
+
+## Les 6 outils de CineBot
+
+| Outil | Declencheur | Action |
+|-------|-------------|--------|
+| `addFilmToCollection` | "j'ai vu Interstellar" | Cherche sur TMDB + ajoute en base |
+| `removeFilmFromCollection` | "supprime Inception" | Retire le film de la collection |
+| `listMyFilms` | "mes films" | Liste toute la collection |
+| `searchByGenre` | "mes films d'action" | Filtre par genre |
+| `getTopRated` | "mes meilleurs films" | Films au-dessus d'une note |
+| `searchBySynopsis` | "films sur l'espace" | Recherche par mot-cle dans les synopsis |
+
+## Contexte
+
+Projet realise dans le cadre d'un cours NoSQL — couvrant Docker, MongoDB (CRUD, aggregations, index) et l'integration d'un agent IA avec Mastra.
